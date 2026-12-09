@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan IPAS Kelas 4 SD - Semester 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (Judul ceria ramah anak) & Nunito (Teks bacaan jelas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk ikon edukatif -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyMain: '#0EA5E9',
+            sunYellow: '#FACC15',
+            leafGreen: '#22C55E',
+            warmOrange: '#F97316',
+            softBg: '#F0F9FF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #E0F2FE 0%, #F0FDF4 50%, #FEFCE8 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Animasi mengambang lembut untuk ilustrasi */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    /* Animasi getar lembut saat jawaban salah */
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeSoft 0.35s ease-in-out;
+    }
+    /* Animasi putar untuk kipas/kincir di lab energi */
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-fan {
+      animation: spinFast 0.9s linear infinite;
+    }
+    /* Gaya tombol 3D ceria ramah sentuhan anak SD */
+    .btn-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-yellow-200">
+
+  <!-- TOAST / KOTAK PESAN NOTIFIKASI PENGGANTI ALERT -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-3.5 shadow-2xl border-2 border-yellow-400 flex items-center gap-3 transition-all">
+    <span id="toastIcon" class="text-2xl">🌟</span>
+    <p id="toastText" class="text-sm font-bold leading-snug"></p>
+  </div>
+
+  <!-- HEADER & PROGRESS TRACKER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Logo & Judul -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-2xl shadow-md animate-float">
+            🚀
+          </div>
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+              Kurikulum Merdeka • Semester 2
+            </span>
+            <h1 class="text-lg sm:text-2xl font-bold text-sky-900 leading-tight">
+              Petualangan IPAS Kelas 4 SD
+            </h1>
+          </div>
+        </div>
+
+        <!-- Lencana Bintang & Progress -->
+        <div class="flex items-center gap-3 bg-sky-50 border-2 border-sky-200 px-3.5 py-2 rounded-2xl">
+          <div class="flex items-center gap-1.5 bg-yellow-100 border border-yellow-300 px-3 py-1 rounded-xl">
+            <span class="text-lg">⭐</span>
+            <span id="starCount" class="font-fredoka font-bold text-amber-800 text-base">0</span>
+            <span class="text-xs font-bold text-amber-700 hidden sm:inline">Bintang</span>
+          </div>
+          <div class="w-28 sm:w-36">
+            <div class="flex justify-between text-xs font-extrabold text-sky-800 mb-1">
+              <span>Progres</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="w-full h-3 bg-sky-200 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NAVIGASI TAB 4 MODUL + KUIS AKHIR -->
+      <nav aria-label="Navigasi Materi" class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button onclick="switchTab(1)" id="nav-1" class="nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-sky-500 text-white border-2 border-sky-600">
+          <span>🏔️</span>
+          <span>1. Daerah & Hayati</span>
+          <span id="check-1" class="hidden text-xs bg-white text-emerald-600 rounded-full w-4 h-4 flex items-center justify-center">✓</span>
+        </button>
+        <button onclick="switchTab(2)" id="nav-2" class="nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-200 hover:bg-amber-50">
+          <span>⚡</span>
+          <span>2. Gaya & Energi</span>
+          <span id="check-2" class="hidden text-xs bg-emerald-500 text-white rounded-full w-4 h-4 flex items-center justify-center">✓</span>
+        </button>
+        <button onclick="switchTab(3)" id="nav-3" class="nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-200 hover:bg-orange-50">
+          <span>🇮🇩</span>
+          <span>3. Budaya & Peran</span>
+          <span id="check-3" class="hidden text-xs bg-emerald-500 text-white rounded-full w-4 h-4 flex items-center justify-center">✓</span>
+        </button>
+        <button onclick="switchTab(4)" id="nav-4" class="nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-200 hover:bg-emerald-50">
+          <span>🌍</span>
+          <span>4. Pahlawan Bumi</span>
+          <span id="check-4" class="hidden text-xs bg-emerald-500 text-white rounded-full w-4 h-4 flex items-center justify-center">✓</span>
+        </button>
+        <button onclick="switchTab(5)" id="nav-5" class="nav-btn btn-3d col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-orange-500 text-white border-2 border-orange-600">
+          <span>🏆</span>
+          <span>Kuis Evaluasi</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 1: KEKAYAAN DAERAH & KEANEKARAGAMAN HAYATI         -->
+    <!-- ========================================================= -->
+    <section id="section-1" class="module-section space-y-6">
+      <!-- Banner Judul Bagian 1 -->
+      <div class="bg-gradient-to-r from-sky-500 to-cyan-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg border-b-4 border-sky-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2">
+          <span class="bg-white/25 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide">BAGIAN 1 • BAB 5: INI KHAS DAERAHKU!</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Kekayaan Daerah & Keanekaragaman Hayati</h2>
+          <p class="text-sky-50 text-sm sm:text-base max-w-2xl">
+            Yuk, mengenal bagaimana alam di sekitar kita memengaruhi pekerjaan masyarakat, sumber daya alam, serta keajaiban siklus hidup hewan!
+          </p>
+        </div>
+        <div class="text-6xl sm:text-7xl select-none animate-float">🦋</div>
+      </div>
+
+      <!-- Materi 1A: Bentang Alam & Sumber Daya Alam -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-100 space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl font-bold">1</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-sky-900">Bentang Alam, Profesi & Sumber Daya Alam (SDA)</h3>
+        </div>
+
+        <p class="text-slate-700 leading-relaxed">
+          Setiap daerah di Indonesia memiliki bentuk permukaan bumi (<strong>bentang alam</strong>) yang berbeda. Hal ini membuat <strong>pekerjaan (profesi)</strong> warga dan <strong>Sumber Daya Alam (SDA)</strong> di tiap daerah ikut berbeda!
+        </p>
+
+        <!-- 3 Kartu Bentang Alam -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 space-y-2">
+            <div class="text-4xl">⛰️</div>
+            <h4 class="font-bold text-lg text-emerald-900">Dataran Tinggi</h4>
+            <p class="text-sm text-slate-700">Udara sejuk dan tanah subur. Cocok untuk perkebunan teh, kopi, sayur, dan buah.</p>
+            <div class="bg-white rounded-xl p-2.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+              👩‍🌾 Profesi: Petani teh, petani sayur, pemandu wisata pegunungan.
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-2">
+            <div class="text-4xl">🌾</div>
+            <h4 class="font-bold text-lg text-amber-900">Dataran Rendah</h4>
+            <p class="text-sm text-slate-700">Tanah luas dan rata. Cocok untuk sawah padi, jagung, industri, dan perkantoran.</p>
+            <div class="bg-white rounded-xl p-2.5 text-xs font-bold text-amber-800 border border-amber-200">
+              👨‍🌾 Profesi: Petani padi, peternak, pedagang, karyawan pabrik.
+            </div>
+          </div>
+
+          <div class="bg-cyan-50 border-2 border-cyan-200 rounded-2xl p-4 space-y-2">
+            <div class="text-4xl">🏖️</div>
+            <h4 class="font-bold text-lg text-cyan-900">Pesisir / Pantai</h4>
+            <p class="text-sm text-slate-700">Berbatasan langsung dengan laut. Kaya hasil laut seperti ikan, rumput laut, dan garam.</p>
+            <div class="bg-white rounded-xl p-2.5 text-xs font-bold text-cyan-800 border border-cyan-200">
+              🎣 Profesi: Nelayan, petani garam, pengrajin kerang.
+            </div>
+          </div>
+        </div>
+
+        <!-- Perbandingan SDA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="rounded-2xl bg-green-100/70 border-2 border-green-300 p-4">
+            <h4 class="font-bold text-green-900 flex items-center gap-2 text-base">
+              <span>🌱</span> SDA Dapat Diperbarui
+            </h4>
+            <p class="text-sm text-slate-700 mt-1">
+              Dapat terus ada dan dikembangbiakkan kembali jika dijaga. Contoh: <strong>tumbuhan, hewan ternak, air, sinar matahari, angin</strong>.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-orange-100/70 border-2 border-orange-300 p-4">
+            <h4 class="font-bold text-orange-900 flex items-center gap-2 text-base">
+              <span>⛏️</span> SDA Tidak Dapat Diperbarui
+            </h4>
+            <p class="text-sm text-slate-700 mt-1">
+              Jumlahnya terbatas dan butuh jutaan tahun untuk terbentuk lagi. Contoh: <strong>batu bara, minyak bumi, gas alam, emas</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Materi 1B: Siklus Hidup & Metamorfosis -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-100 space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-bold">2</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-purple-900">Siklus Hidup Hewan & Pelestariannya</h3>
+        </div>
+
+        <p class="text-slate-700 leading-relaxed">
+          Perubahan bentuk tubuh hewan secara bertahap dari lahir hingga dewasa disebut <strong>Metamorfosis</strong>. Ada tiga jenis siklus hidup hewan:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 space-y-2">
+            <span class="inline-block bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">4 Tahap (Berubah Drastis)</span>
+            <h4 class="font-bold text-lg text-purple-950">Metamorfosis Sempurna</h4>
+            <p class="text-xs font-extrabold text-purple-800 bg-white p-2 rounded-xl border border-purple-200">
+              🥚 Telur ➔ 🐛 Larva (Ulat) ➔ 🫘 Pupa (Kepompong) ➔ 🦋 Dewasa
+            </p>
+            <p class="text-sm text-slate-700"><strong>Contoh:</strong> Kupu-kupu, nyamuk, lebah, lalat, katak.</p>
+          </div>
+
+          <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 space-y-2">
+            <span class="inline-block bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">3 Tahap (Mirip Induk)</span>
+            <h4 class="font-bold text-lg text-pink-950">Metamorfosis Tidak Sempurna</h4>
+            <p class="text-xs font-extrabold text-pink-800 bg-white p-2 rounded-xl border border-pink-200">
+              🥚 Telur ➔ 🦗 Nimfa (Hewan Muda) ➔ 🦗 Dewasa (Imago)
+            </p>
+            <p class="text-sm text-slate-700"><strong>Contoh:</strong> Belalang, kecoak, jangkrik, capung.</p>
+          </div>
+
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 space-y-2">
+            <span class="inline-block bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">Bentuk Tetap</span>
+            <h4 class="font-bold text-lg text-blue-950">Tanpa Metamorfosis</h4>
+            <p class="text-xs font-extrabold text-blue-800 bg-white p-2 rounded-xl border border-blue-200">
+              🐣 Anak Hewan ➔ 🐓 Hewan Dewasa (Hanya bertambah besar)
+            </p>
+            <p class="text-sm text-slate-700"><strong>Contoh:</strong> Kucing, ayam, sapi, kelinci, ikan.</p>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-2xl text-sm text-emerald-950">
+          <strong>🌳 Yuk Jaga Kelestarian Makhluk Hidup!</strong> Kita dapat melestarikan hewan dan tumbuhan langka dengan cara <strong>reboisasi (menanam kembali hutan gundul)</strong>, tidak berburu liar, serta membuat suaka margasatwa dan cagar alam.
+        </div>
+      </div>
+
+      <!-- EKSPERIMEN 1: SUSUN SIKLUS KUPU-KUPU & PILAH HEWAN -->
+      <div class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-3xl p-6 shadow-md border-2 border-indigo-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">🧪 LAB EKSPERIMEN 1</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-indigo-950 mt-1">Susun Siklus Hidup Kupu-Kupu & Tebak Metamorfosis!</h3>
+          </div>
+          <button onclick="resetExp1()" class="text-xs font-bold bg-white border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-xl hover:bg-indigo-100">
+            🔄 Ulangi Latihan
+          </button>
+        </div>
+
+        <!-- Sub-Eksperimen 1A: Urutan Siklus Hidup -->
+        <div class="bg-white/90 rounded-2xl p-4 sm:p-5 border border-indigo-100 space-y-3">
+          <p class="font-bold text-slate-800 text-sm sm:text-base">
+            Langkah A: Klik kartu di bawah ini sesuai <strong>urutan siklus hidup kupu-kupu (1 sampai 4)</strong>!
+          </p>
+
+          <!-- Slot Urutan Terpilih -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div id="slot-0" class="h-20 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 flex flex-col items-center justify-center text-xs font-bold text-indigo-400">Tahap 1</div>
+            <div id="slot-1" class="h-20 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 flex flex-col items-center justify-center text-xs font-bold text-indigo-400">Tahap 2</div>
+            <div id="slot-2" class="h-20 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 flex flex-col items-center justify-center text-xs font-bold text-indigo-400">Tahap 3</div>
+            <div id="slot-3" class="h-20 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 flex flex-col items-center justify-center text-xs font-bold text-indigo-400">Tahap 4</div>
+          </div>
+
+          <!-- Tombol Pilihan Acak -->
+          <div id="butterflyChoices" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+            <button onclick="pickStage('pupa', '🫘', 'Pupa (Kepompong)', this)" class="stage-btn btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-2xl">🫘</span>
+              <span class="text-xs font-extrabold text-amber-900">Pupa (Kepompong)</span>
+            </button>
+            <button onclick="pickStage('telur', '🥚', 'Telur', this)" class="stage-btn btn-3d bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-2xl">🥚</span>
+              <span class="text-xs font-extrabold text-sky-900">Telur</span>
+            </button>
+            <button onclick="pickStage('dewasa', '🦋', 'Kupu-Kupu Dewasa', this)" class="stage-btn btn-3d bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-2xl">🦋</span>
+              <span class="text-xs font-extrabold text-purple-900">Kupu-Kupu Dewasa</span>
+            </button>
+            <button onclick="pickStage('larva', '🐛', 'Larva (Ulat)', this)" class="stage-btn btn-3d bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-2xl">🐛</span>
+              <span class="text-xs font-extrabold text-emerald-900">Larva (Ulat)</span>
+            </button>
+          </div>
+          <p id="stageFeedback" class="text-sm font-bold text-indigo-700"></p>
+        </div>
+
+        <!-- Sub-Eksperimen 1B: Pilah Hewan Metamorfosis -->
+        <div class="bg-white/90 rounded-2xl p-4 sm:p-5 border border-indigo-100 space-y-3">
+          <p class="font-bold text-slate-800 text-sm sm:text-base">
+            Langkah B: Tebak jenis metamorfosis hewan berikut!
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="animalSortGrid">
+            <!-- Diisi lewat JS agar interaktif -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Selesai Bagian 1 -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-emerald-200 shadow-sm">
+        <button onclick="markComplete(1)" id="completeBtn-1" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+          <span>✅</span>
+          <span>Tandai Bagian 1 Sudah Dipahami (+10 ⭐)</span>
+        </button>
+        <button onclick="switchTab(2)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+          <span>Lanjut ke Bagian 2: Gaya & Energi</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 2: GAYA DAN ENERGI DI SEKITAR KITA                 -->
+    <!-- ========================================================= -->
+    <section id="section-2" class="module-section hidden space-y-6">
+      <!-- Banner Judul Bagian 2 -->
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg border-b-4 border-orange-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2">
+          <span class="bg-white/25 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide">BAGIAN 2 • GAYA & ENERGI</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Gaya dan Perubahan Energi di Sekitar Kita</h2>
+          <p class="text-amber-50 text-sm sm:text-base max-w-2xl">
+            Mengapa bola bisa menggelinding? Mengapa buah jatuh ke tanah? Bagaimana setrika bisa menjadi panas? Ayo kita temukan rahasianya!
+          </p>
+        </div>
+        <div class="text-6xl sm:text-7xl select-none animate-float">⚡</div>
+      </div>
+
+      <!-- Materi 2A: Gaya dan Macam-Macam Gaya -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-100 space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold">1</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-amber-950">Pengertian & Macam-Macam Gaya</h3>
+        </div>
+
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <p class="text-slate-800 font-semibold">
+            💡 <strong>Gaya</strong> adalah <strong>tarikan atau dorongan</strong> yang diberikan pada suatu benda. Gaya dapat membuat benda diam menjadi bergerak, benda bergerak menjadi berhenti, mengubah arah gerak, dan mengubah bentuk benda (contoh: menekan plastisin).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-4">
+            <div class="text-3xl mb-1">💪</div>
+            <h4 class="font-bold text-orange-900">1. Gaya Otot</h4>
+            <p class="text-sm text-slate-700 mt-1">Gaya dari tenaga manusia atau hewan. Contoh: mendorong meja, menendang bola, kuda menarik delman.</p>
+          </div>
+          <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4">
+            <div class="text-3xl mb-1">🛞</div>
+            <h4 class="font-bold text-slate-900">2. Gaya Gesek</h4>
+            <p class="text-sm text-slate-700 mt-1">Gaya yang muncul saat dua permukaan bersentuhan. Alur pada ban mobil dibuat untuk <strong>memperbesar gaya gesek</strong> agar tidak selip!</p>
+          </div>
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4">
+            <div class="text-3xl mb-1">🧲</div>
+            <h4 class="font-bold text-red-900">3. Gaya Magnet</h4>
+            <p class="text-sm text-slate-700 mt-1">Gaya tarik magnet pada benda logam tertentu (paku, peniti, jarum pentul). Digunakan juga pada jarum <strong>kompas</strong>.</p>
+          </div>
+          <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4">
+            <div class="text-3xl mb-1">🍎</div>
+            <h4 class="font-bold text-green-900">4. Gaya Gravitasi</h4>
+            <p class="text-sm text-slate-700 mt-1">Gaya tarik bumi yang membuat semua benda jatuh ke bawah (contoh: buah mangga jatuh dari pohon).</p>
+          </div>
+          <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-4 sm:col-span-2">
+            <div class="text-3xl mb-1">🔌</div>
+            <h4 class="font-bold text-yellow-900">5. Gaya Listrik</h4>
+            <p class="text-sm text-slate-700 mt-1">Gaya yang dihasilkan muatan listrik. Contoh: penggaris plastik digosok ke rambut kering dapat menarik potongan kertas kecil (listrik statis), dan arus listrik menyalakan alat rumah tangga.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Materi 2B: Sumber & Perubahan Bentuk Energi -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-100 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl font-bold">2</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-sky-950">Matahari & Perubahan Bentuk Energi</h3>
+        </div>
+        <p class="text-slate-700">
+          ☀️ <strong>Matahari</strong> adalah sumber energi panas dan cahaya terbesar di bumi! Energi tidak dapat diciptakan atau dimusnahkan, tetapi <strong>dapat berubah dari satu bentuk ke bentuk lainnya</strong>.
+        </p>
+      </div>
+
+      <!-- EKSPERIMEN 2: SIMULATOR PERUBAHAN ENERGI & UJI MAGNET -->
+      <div class="bg-gradient-to-br from-amber-50 via-yellow-50 to-sky-50 rounded-3xl p-6 shadow-md border-2 border-amber-300 space-y-6">
+        <div>
+          <span class="bg-amber-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">🧪 LAB EKSPERIMEN 2</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-amber-950 mt-1">Simulator Perubahan Energi & Uji Coba Magnet!</h3>
+        </div>
+
+        <!-- Simulator Energi -->
+        <div class="bg-white rounded-2xl p-5 border border-amber-200 space-y-4">
+          <p class="font-bold text-slate-800">1. Klik salah satu benda di bawah untuk melihat perubahan energinya:</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <button onclick="simulateEnergy('setrika')" class="btn-3d bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">♨️</span>
+              <span class="text-xs font-extrabold text-rose-900">Setrika Listrik</span>
+            </button>
+            <button onclick="simulateEnergy('kipas')" class="btn-3d bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">🌀</span>
+              <span class="text-xs font-extrabold text-sky-900">Kipas Angin</span>
+            </button>
+            <button onclick="simulateEnergy('layangan')" class="btn-3d bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">🪁</span>
+              <span class="text-xs font-extrabold text-emerald-900">Layang-Layang</span>
+            </button>
+            <button onclick="simulateEnergy('tv')" class="btn-3d bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">📺</span>
+              <span class="text-xs font-extrabold text-purple-900">Televisi</span>
+            </button>
+            <button onclick="simulateEnergy('tubuh')" class="btn-3d col-span-2 sm:col-span-1 bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">🏃</span>
+              <span class="text-xs font-extrabold text-amber-900">Tubuh Kita</span>
+            </button>
+          </div>
+
+          <!-- Layar Hasil Simulasi Energi -->
+          <div id="energyDisplay" class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center gap-4 border-4 border-amber-400">
+            <div id="energyVisualIcon" class="text-5xl bg-white/10 w-20 h-20 rounded-2xl flex items-center justify-center shrink-0">
+              🔌
+            </div>
+            <div class="text-center sm:text-left space-y-1">
+              <span id="energyBadge" class="inline-block bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                PILIH BENDA DI ATAS
+              </span>
+              <h4 id="energyFormula" class="text-lg sm:text-xl font-bold text-yellow-300">
+                Energi Awal ➔ Energi Hasil
+              </h4>
+              <p id="energyDesc" class="text-sm text-slate-200">
+                Klik salah satu tombol benda untuk melihat bagaimana energi berubah bentuk!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Uji Magnet -->
+        <div class="bg-white rounded-2xl p-5 border border-amber-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-bold text-slate-800">2. Lab Uji Magnet: Klik benda di bawah untuk didekatkan ke Magnet 🧲!</p>
+            <span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">Magnetik vs Non-Magnetik</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button onclick="testMagnet('Paku Besi', '🔩', true)" class="btn-3d bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">🔩</span>
+              <span class="text-xs font-extrabold">Paku Besi</span>
+            </button>
+            <button onclick="testMagnet('Pensil Kayu', '✏️', false)" class="btn-3d bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">✏️</span>
+              <span class="text-xs font-extrabold">Pensil Kayu</span>
+            </button>
+            <button onclick="testMagnet('Peniti Logam', '📎', true)" class="btn-3d bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">📎</span>
+              <span class="text-xs font-extrabold">Peniti Logam</span>
+            </button>
+            <button onclick="testMagnet('Penghapus Karet', '🧽', false)" class="btn-3d bg-pink-50 hover:bg-pink-100 border-2 border-pink-200 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span class="text-3xl">🧽</span>
+              <span class="text-xs font-extrabold">Penghapus Karet</span>
+            </button>
+          </div>
+
+          <div id="magnetStage" class="rounded-2xl bg-red-50 border-2 border-red-200 p-4 flex items-center justify-center gap-4 min-h-[84px]">
+            <span class="text-4xl">🧲</span>
+            <p id="magnetResultText" class="text-sm sm:text-base font-bold text-red-900">
+              Klik salah satu benda di atas untuk menguji daya tarik magnet!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Bagian 2 -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-emerald-200 shadow-sm">
+        <button onclick="markComplete(2)" id="completeBtn-2" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+          <span>✅</span>
+          <span>Tandai Bagian 2 Sudah Dipahami (+10 ⭐)</span>
+        </button>
+        <button onclick="switchTab(3)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+          <span>Lanjut ke Bagian 3: Budaya & Peran</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 3: PERAN, PERATURAN & KEARIFAN LOKAL               -->
+    <!-- ========================================================= -->
+    <section id="section-3" class="module-section hidden space-y-6">
+      <!-- Banner Judul Bagian 3 -->
+      <div class="bg-gradient-to-r from-rose-500 to-orange-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg border-b-4 border-rose-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2">
+          <span class="bg-white/25 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide">BAGIAN 3 • BAB 6 & BAB 7</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Peran, Peraturan & Kearifan Lokal Indonesia</h2>
+          <p class="text-rose-50 text-sm sm:text-base max-w-2xl">
+            Indonesia kaya akan budaya yang indah! Mari belajar peran kita di sekolah & masyarakat serta bagaimana menghargai perbedaan dengan rukun.
+          </p>
+        </div>
+        <div class="text-6xl sm:text-7xl select-none animate-float">🇮🇩</div>
+      </div>
+
+      <!-- Materi 3A: Peran & Peraturan -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-rose-100 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-bold">1</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-rose-950">Peran Siswa, Tanggung Jawab & Peraturan</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+            <h4 class="font-bold text-sky-900 text-lg">🏫 Peran di Lingkungan Sekolah</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Belajar dengan tekun dan menghormati guru serta teman.</li>
+              <li>Melaksanakan piket kelas bersama-sama (gotong royong).</li>
+              <li>Menaati tata tertib sekolah agar suasana belajar nyaman dan tertib.</li>
+            </ul>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-2">
+            <h4 class="font-bold text-amber-900 text-lg">🏘️ Peran di Lingkungan Masyarakat</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Menjaga kebersihan lingkungan sekitar rumah.</li>
+              <li>Menyapa tetangga dengan sopan dan menjaga kerukunan.</li>
+              <li>Mematuhi aturan masyarakat seperti tidak membuang sampah sembarangan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Materi 3B: Keragaman Budaya & Kearifan Lokal -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-rose-100 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl font-bold">2</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-orange-950">Keragaman Budaya & Kearifan Lokal</h3>
+        </div>
+        <p class="text-slate-700 leading-relaxed">
+          <strong>Kearifan lokal</strong> adalah nilai, kebiasaan, atau tradisi baik yang diwariskan turun-temurun oleh masyarakat suatu daerah untuk menjaga keharmonisan hidup dan kelestarian alam. Contohnya: tradisi <em>Subak</em> (sistem pengairan sawah di Bali) atau larangan menebang pohon di hutan adat.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3">
+            <div class="text-3xl">🏠</div>
+            <p class="font-bold text-sm text-orange-950 mt-1">Rumah Adat</p>
+            <p class="text-xs text-slate-600">Rumah Gadang, Tongkonan, Joglo</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+            <div class="text-3xl">💃</div>
+            <p class="font-bold text-sm text-rose-950 mt-1">Tarian Daerah</p>
+            <p class="text-xs text-slate-600">Tari Saman, Tari Kecak, Tari Piring</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-3xl">🥁</div>
+            <p class="font-bold text-sm text-amber-950 mt-1">Alat Musik</p>
+            <p class="text-xs text-slate-600">Angklung, Sasando, Tifa, Gamelan</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-3xl">🤝</div>
+            <p class="font-bold text-sm text-emerald-950 mt-1">Sikap Terpuji</p>
+            <p class="text-xs text-slate-600">Toleransi, saling menghormati, tidak mengejek</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EKSPERIMEN 3A: MISI SIKAP TERPUJI & KEBERAGAMAN -->
+      <div class="bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50 rounded-3xl p-6 shadow-md border-2 border-rose-200 space-y-4">
+        <span class="bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">🧪 LAB EKSPERIMEN 3A</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-rose-950">Misi Sikap Terpuji di Sekolah!</h3>
+        <div class="bg-white rounded-2xl p-5 border border-rose-200 space-y-3">
+          <p class="font-bold text-slate-800">
+            Skenario: Saat jam istirahat, teman barumu yang berasal dari daerah lain membawa bekal makanan khas daerahnya yang aroma dan bentuknya belum pernah kamu lihat. Apa tindakan terbaikmu?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="checkScenario('culture', false)" class="btn-3d text-left p-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-sm font-bold">
+              A. Menertawakan bentuk makanannya dan menjauhinya.
+            </button>
+            <button onclick="checkScenario('culture', true)" class="btn-3d text-left p-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-sm font-bold text-emerald-950">
+              B. Menghormatinya dan bertanya dengan ramah tentang nama makanan khas daerahnya.
+            </button>
+          </div>
+          <p id="scenarioCultureFeedback" class="text-sm font-bold hidden p-3 rounded-xl"></p>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Bagian 3 -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-emerald-200 shadow-sm">
+        <button onclick="markComplete(3)" id="completeBtn-3" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+          <span>✅</span>
+          <span>Tandai Bagian 3 Sudah Dipahami (+10 ⭐)</span>
+        </button>
+        <button onclick="switchTab(4)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+          <span>Lanjut ke Bagian 4: Pahlawan Bumi</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 4: MENJADI PAHLAWAN LINGKUNGAN                     -->
+    <!-- ========================================================= -->
+    <section id="section-4" class="module-section hidden space-y-6">
+      <!-- Banner Judul Bagian 4 -->
+      <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg border-b-4 border-emerald-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2">
+          <span class="bg-white/25 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide">BAGIAN 4 • BAB 8: PAHLAWAN LINGKUNGAN</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Menjadi Pahlawan Lingkungan & Menjaga Bumi</h2>
+          <p class="text-emerald-50 text-sm sm:text-base max-w-2xl">
+            Bumi kita sedang membutuhkan bantuan pahlawan cilik! Yuk pelajari tentang pemanasan global, gas karbon, dan aksi nyata menyelamatkan bumi.
+          </p>
+        </div>
+        <div class="text-6xl sm:text-7xl select-none animate-float">🌍</div>
+      </div>
+
+      <!-- Materi 4A: Perubahan Iklim & Gas Karbon -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-100 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">1</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-emerald-950">Mengapa Bumi Semakin Panas?</h3>
+        </div>
+        <p class="text-slate-700 leading-relaxed">
+          Asap kendaraan bermotor, asap pabrik, pembakaran sampah, dan penebangan hutan menghasilkan banyak <strong>gas karbon (karbon dioksida)</strong>. Gas-gas ini terperangkap di atmosfer dan menyebabkan <strong>efek rumah kaca berlebihan</strong> sehingga suhu bumi meningkat (<strong>perubahan iklim / pemanasan global</strong>).
+        </p>
+
+        <!-- 4 Aksi Pahlawan Lingkungan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+          <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4 space-y-1.5">
+            <div class="text-3xl">💡</div>
+            <h4 class="font-bold text-yellow-950">Hemat Listrik & Air</h4>
+            <p class="text-xs text-slate-700">Matikan lampu dan televisi jika tidak digunakan, serta tutup keran air rapat-rapat.</p>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-1.5">
+            <div class="text-3xl">♻️</div>
+            <h4 class="font-bold text-sky-950">Gerakan 3R</h4>
+            <p class="text-xs text-slate-700"><strong>Reduce</strong> (kurangi sampah plastik), <strong>Reuse</strong> (gunakan kembali botol minum), <strong>Recycle</strong> (daur ulang).</p>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 space-y-1.5">
+            <div class="text-3xl">🌱</div>
+            <h4 class="font-bold text-emerald-950">Menanam Pohon</h4>
+            <p class="text-xs text-slate-700">Tumbuhan hijau menyerap gas karbon dan menghasilkan oksigen segar bagi kita.</p>
+          </div>
+          <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 space-y-1.5">
+            <div class="text-3xl">🚲</div>
+            <h4 class="font-bold text-teal-950">Jalan Kaki / Sepeda</h4>
+            <p class="text-xs text-slate-700">Untuk jarak dekat, berjalan kaki atau bersepeda mengurangi asap kendaraan dan menyehatkan tubuh!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EKSPERIMEN 3B: MISI PAHLAWAN LINGKUNGAN -->
+      <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 rounded-3xl p-6 shadow-md border-2 border-emerald-200 space-y-4">
+        <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">🧪 LAB EKSPERIMEN 3B</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-emerald-950">Misi Pahlawan Lingkungan Cilik!</h3>
+        <div class="bg-white rounded-2xl p-5 border border-emerald-200 space-y-3">
+          <p class="font-bold text-slate-800">
+            Skenario: Saat siang hari yang cerah, kamu melihat lampu ruang tamu menyala terang dan tidak ada orang di sana. Apa aksi pahlawan lingkungan yang harus kamu lakukan?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="checkScenario('eco', true)" class="btn-3d text-left p-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-sm font-bold text-emerald-950">
+              A. Segera mematikan sakelar lampu untuk menghemat energi listrik.
+            </button>
+            <button onclick="checkScenario('eco', false)" class="btn-3d text-left p-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-sm font-bold">
+              B. Membiarkannya menyala terus sampai malam hari tiba.
+            </button>
+          </div>
+          <p id="scenarioEcoFeedback" class="text-sm font-bold hidden p-3 rounded-xl"></p>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Bagian 4 -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-emerald-200 shadow-sm">
+        <button onclick="markComplete(4)" id="completeBtn-4" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+          <span>✅</span>
+          <span>Tandai Bagian 4 Sudah Dipahami (+10 ⭐)</span>
+        </button>
+        <button onclick="switchTab(5)" class="btn-3d bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+          <span>🏆 Mulai Kuis Evaluasi Akhir!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 5: KUIS EVALUASI AKHIR (10 SOAL & SERTIFIKAT MINI)  -->
+    <!-- ========================================================= -->
+    <section id="section-5" class="module-section hidden space-y-6">
+      <!-- Layar Pembuka Kuis -->
+      <div id="quizStartCard" class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border-4 border-amber-300 text-center max-w-2xl mx-auto space-y-5">
+        <div class="text-6xl animate-float">🏆</div>
+        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">ASESMEN AKHIR SEMESTER 2</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Kuis Tantangan Bintang IPAS Kelas 4!</h2>
+        <p class="text-slate-600 text-sm sm:text-base">
+          Terdapat <strong>10 soal pilihan ganda seru</strong> dari seluruh bagian materi yang sudah kamu pelajari. Masukkan namamu di bawah ini untuk mencetak Sertifikat Mini di akhir kuis!
+        </p>
+
+        <div class="max-w-sm mx-auto text-left space-y-1.5">
+          <label for="studentNameInput" class="text-xs font-extrabold text-slate-700 uppercase">Nama Lengkap Siswa:</label>
+          <input id="studentNameInput" type="text" placeholder="Contoh: Aisyah Putri Kelas 4A" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none font-bold text-slate-800 bg-sky-50/40" />
+        </div>
+
+        <button onclick="startQuiz()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-2">
+          <span>🚀</span>
+          <span>Mulai Mengerjakan Kuis!</span>
+        </button>
+      </div>
+
+      <!-- Layar Pengerjaan Soal -->
+      <div id="quizPlayCard" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-sky-200 max-w-3xl mx-auto space-y-6">
+        <!-- Info Nomor Soal & Skor Sementara -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-4">
+          <span id="quizTopicBadge" class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full">
+            Topik: Siklus Hidup
+          </span>
+          <span id="quizCounter" class="font-fredoka font-bold text-slate-700 text-base">
+            Soal 1 dari 10
+          </span>
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <h3 id="quizQuestionText" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+          Pertanyaan akan muncul di sini...
+        </h3>
+
+        <!-- Pilihan Jawaban A, B, C, D -->
+        <div id="quizOptionsContainer" class="space-y-3">
+          <!-- Diisi otomatis via JavaScript -->
+        </div>
+
+        <!-- Umpan Balik Langsung Setelah Memilih -->
+        <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 border-2 space-y-1">
+          <p id="quizFeedbackTitle" class="font-extrabold text-base"></p>
+          <p id="quizFeedbackExplanation" class="text-sm"></p>
+        </div>
+
+        <!-- Tombol Soal Berikutnya -->
+        <div class="flex justify-end pt-2">
+          <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+            <span>Soal Berikutnya</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Layar Hasil & Sertifikat Mini Digital -->
+      <div id="quizResultCard" class="hidden max-w-3xl mx-auto space-y-6">
+        <!-- Sertifikat Mini -->
+        <div class="bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-400 text-center relative overflow-hidden space-y-4">
+          <div class="inline-block bg-amber-500 text-white text-xs font-extrabold px-4 py-1 rounded-full tracking-widest uppercase">
+            Sertifikat Penghargaan IPAS Kelas 4 SD
+          </div>
+          <div class="text-6xl">🏅</div>
+          <p class="text-sm font-bold text-slate-600">Diberikan dengan bangga kepada:</p>
+          <h2 id="certStudentName" class="text-2xl sm:text-4xl font-bold text-sky-900 underline decoration-amber-400 decoration-4 underline-offset-8">
+            Siswa Hebat Kelas 4
+          </h2>
+          <p class="text-slate-700 text-sm sm:text-base max-w-lg mx-auto pt-2">
+            Telah menyelesaikan Evaluasi Pembelajaran IPAS Semester 2 dengan perolehan nilai:
+          </p>
+
+          <div class="inline-flex items-center gap-4 bg-white px-8 py-4 rounded-3xl border-2 border-amber-300 shadow-sm">
+            <div>
+              <span class="block text-xs font-extrabold text-slate-500 uppercase">Skor Akhir</span>
+              <span id="finalScoreNumber" class="font-fredoka text-4xl sm:text-5xl font-bold text-emerald-600">100</span>
+            </div>
+            <div class="h-12 w-0.5 bg-slate-200"></div>
+            <div class="text-left">
+              <span class="block text-xs font-extrabold text-slate-500 uppercase">Predikat</span>
+              <span id="finalBadgeTitle" class="font-fredoka text-lg sm:text-xl font-bold text-amber-700">Bintang Pahlawan IPAS!</span>
+            </div>
+          </div>
+
+          <p id="finalMotivationalMsg" class="text-sm font-bold text-slate-700 max-w-md mx-auto">
+            Luar biasa! Kamu menguasai materi kekayaan daerah, gaya, energi, budaya, dan pelestarian lingkungan dengan sangat baik!
+          </p>
+
+          <div class="pt-3 flex flex-wrap justify-center gap-3">
+            <button onclick="resetQuiz()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+              <span>🔄</span>
+              <span>Ulangi Kuis untuk Berlatih</span>
+            </button>
+            <button onclick="switchTab(1)" class="btn-3d bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-bold px-6 py-3 rounded-2xl">
+              📚 Kembali ke Materi
+            </button>
+          </div>
+        </div>
+
+        <!-- Rekap Jawaban Kuis -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-slate-200 space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">📋 Rekap Hasil Jawabanmu</h3>
+          <div id="quizReviewList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs sm:text-sm text-slate-500 font-semibold">
+    Media Pembelajaran Interaktif IPAS Kelas 4 SD Semester 2 • Belajar Seru, Cerdas & Peduli Lingkungan 🌱
+  </footer>
+
+  <!-- JAVASCRIPT INTERAKTIF -->
+  <script>
+    // =========================================================================
+    // 1. STATE & PROGRESS TRACKER
+    // =========================================================================
+    const state = {
+      completedModules: new Set(),
+      stars: 0,
+      butterflyStep: 0,
+      expRewarded: {
+        butterfly: false,
+        energy: false,
+        magnet: false,
+        culture: false,
+        eco: false,
+      },
+    };
+
+    const butterflyOrder = ['telur', 'larva', 'pupa', 'dewasa'];
+
+    const animalItems = [
+      { id: 'katak', emoji: '🐸', name: 'Katak', type: 'sempurna', answered: false },
+      { id: 'belalang', emoji: '🦗', name: 'Belalang', type: 'tidak', answered: false },
+      { id: 'nyamuk', emoji: '🦟', name: 'Nyamuk', type: 'sempurna', answered: false },
+      { id: 'kecoak', emoji: '🪳', name: 'Kecoak', type: 'tidak', answered: false },
+    ];
+
+    // Menampilkan kotak pesan toast ramah anak (pengganti alert)
+    function showToast(icon, message) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function addStars(amount, reason) {
+      state.stars += amount;
+      document.getElementById('starCount').textContent = state.stars;
+      if (reason) {
+        showToast('⭐', `+${amount} Bintang! ${reason}`);
+      }
+    }
+
+    function updateProgressUI() {
+      const percent = Math.round((state.completedModules.size / 4) * 100);
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    // Navigasi antar bagian
+    function switchTab(tabNumber) {
+      document.querySelectorAll('.module-section').forEach((sec) => sec.classList.add('hidden'));
+      document.getElementById(`section-${tabNumber}`).classList.remove('hidden');
+
+      // Update gaya tombol navigasi aktif
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`nav-${i}`);
+        if (i === 5) continue;
+        if (i === tabNumber) {
+          btn.className = 'nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-sky-500 text-white border-2 border-sky-600';
+        } else {
+          btn.className = 'nav-btn btn-3d flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-200 hover:bg-sky-50';
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Menandai modul selesai dipahami
+    function markComplete(moduleNum) {
+      if (state.completedModules.has(moduleNum)) {
+        showToast('✅', `Bagian ${moduleNum} sudah kamu tandai selesai!`);
+        return;
+      }
+      state.completedModules.add(moduleNum);
+      document.getElementById(`check-${moduleNum}`).classList.remove('hidden');
+      const btn = document.getElementById(`completeBtn-${moduleNum}`);
+      btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600');
+      btn.classList.add('bg-emerald-700');
+      btn.innerHTML = `<span>🌟</span><span>Bagian ${moduleNum} Sudah Dipahami!</span>`;
+
+      addStars(10, `Bagian ${moduleNum} selesai dipelajari!`);
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // 2. LAB EKSPERIMEN 1: SIKLUS KUPU-KUPU & PILAH HEWAN
+    // =========================================================================
+    function pickStage(stageKey, emoji, label, btnEl) {
+      const expected = butterflyOrder[state.butterflyStep];
+      const feedback = document.getElementById('stageFeedback');
+
+      if (stageKey === expected) {
+        const slot = document.getElementById(`slot-${state.butterflyStep}`);
+        slot.className = 'h-20 rounded-2xl border-2 border-emerald-400 bg-emerald-50 flex flex-col items-center justify-center p-1 shadow-sm';
+        slot.innerHTML = `<span class="text-2xl">${emoji}</span><span class="text-xs font-extrabold text-emerald-900 text-center">${state.butterflyStep + 1}. ${label}</span>`;
+
+        btnEl.disabled = true;
+        btnEl.classList.add('opacity-40', 'cursor-not-allowed');
+        state.butterflyStep++;
+
+        if (state.butterflyStep === 4) {
+          feedback.textContent = '🎉 Hebat! Urutan metamorfosis sempurna kupu-kupu benar: Telur ➔ Larva ➔ Pupa ➔ Kupu-Kupu Dewasa!';
+          feedback.className = 'text-sm font-extrabold text-emerald-700';
+          if (!state.expRewarded.butterfly) {
+            state.expRewarded.butterfly = true;
+            addStars(5, 'Berhasil menyusun siklus kupu-kupu!');
+          }
+        } else {
+          feedback.textContent = `Bagus! Sekarang pilih tahap ke-${state.butterflyStep + 1}.`;
+          feedback.className = 'text-sm font-bold text-indigo-700';
+        }
+      } else {
+        btnEl.classList.add('animate-shake');
+        setTimeout(() => btnEl.classList.remove('animate-shake'), 400);
+        feedback.textContent = `Ups, belum tepat! Coba ingat kembali urutan metamorfosis dari awal ya.`;
+        feedback.className = 'text-sm font-bold text-rose-600';
+      }
+    }
+
+    function renderAnimalSort() {
+      const grid = document.getElementById('animalSortGrid');
+      grid.innerHTML = animalItems.map((item, idx) => `
+        <div class="rounded-2xl border-2 ${item.answered ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl">${item.emoji}</span>
+            <div>
+              <h5 class="font-bold text-slate-900 text-sm">${item.name}</h5>
+              <p id="animal-msg-${idx}" class="text-xs font-semibold text-slate-600">
+                ${item.answered ? (item.type === 'sempurna' ? '✅ Benar! Metamorfosis Sempurna' : '✅ Benar! Metamorfosis Tidak Sempurna') : 'Termasuk metamorfosis apa?'}
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="checkAnimal(${idx}, 'sempurna')" class="text-xs font-bold py-2 px-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300">
+              Sempurna
+            </button>
+            <button onclick="checkAnimal(${idx}, 'tidak')" class="text-xs font-bold py-2 px-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300">
+              Tidak Sempurna
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkAnimal(idx, guess) {
+      const item = animalItems[idx];
+      const msgEl = document.getElementById(`animal-msg-${idx}`);
+      if (item.type === guess) {
+        if (!item.answered) {
+          item.answered = true;
+          addStars(2, `Tebakan ${item.name} tepat!`);
+        }
+        renderAnimalSort();
+      } else {
+        msgEl.textContent = '❌ Coba lagi! Ingat apakah hewan ini melewati tahap kepompong/berubah bentuk drastis.';
+        msgEl.className = 'text-xs font-bold text-rose-600';
+      }
+    }
+
+    function resetExp1() {
+      state.butterflyStep = 0;
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.className = 'h-20 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 flex flex-col items-center justify-center text-xs font-bold text-indigo-400';
+        slot.textContent = `Tahap ${i + 1}`;
+      }
+      document.querySelectorAll('.stage-btn').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
+      });
+      document.getElementById('stageFeedback').textContent = '';
+      animalItems.forEach((a) => (a.answered = false));
+      renderAnimalSort();
+    }
+
+    // =========================================================================
+    // 3. LAB EKSPERIMEN 2: SIMULATOR ENERGI & MAGNET
+    // =========================================================================
+    const energyData = {
+      setrika: {
+        icon: '♨️',
+        badge: 'ALAT RUMAH TANGGA',
+        formula: 'Energi Listrik ➔ Energi Panas',
+        desc: 'Saat kabel setrika dihubungkan ke stopkontak, arus listrik memanaskan elemen logam di dalam setrika untuk merapikan pakaian.',
+        spin: false,
+      },
+      kipas: {
+        icon: '🌀',
+        badge: 'PENDINGIN RUANGAN',
+        formula: 'Energi Listrik ➔ Energi Gerak',
+        desc: 'Energi listrik memutar motor penggerak sehingga baling-baling kipas berputar kencang menghasilkan angin.',
+        spin: true,
+      },
+      layangan: {
+        icon: '🪁',
+        badge: 'PERMAINAN TRADISIONAL',
+        formula: 'Energi Angin ➔ Energi Gerak',
+        desc: 'Hembusan angin mendorong permukaan layang-layang sehingga terbang tinggi di langit.',
+        spin: false,
+      },
+      tv: {
+        icon: '📺',
+        badge: 'MEDIA INFORMASI',
+        formula: 'Energi Listrik ➔ Energi Cahaya & Bunyi',
+        desc: 'Televisi mengubah energi listrik menjadi gambar bercahaya di layar serta suara yang terdengar di speaker.',
+        spin: false,
+      },
+      tubuh: {
+        icon: '🏃',
+        badge: 'MAKHLUK HIDUP',
+        formula: 'Energi Kimia (Makanan) ➔ Energi Gerak & Panas',
+        desc: 'Makanan bergizi yang kita makan diolah tubuh menjadi energi untuk berlari, belajar, dan menjaga kehangatan tubuh.',
+        spin: false,
+      },
+    };
+
+    function simulateEnergy(key) {
+      const data = energyData[key];
+      const iconBox = document.getElementById('energyVisualIcon');
+      iconBox.innerHTML = `<span class="${data.spin ? 'spin-fan inline-block' : ''}">${data.icon}</span>`;
+      document.getElementById('energyBadge').textContent = data.badge;
+      document.getElementById('energyFormula').textContent = data.formula;
+      document.getElementById('energyDesc').textContent = data.desc;
+
+      if (!state.expRewarded.energy) {
+        state.expRewarded.energy = true;
+        addStars(5, 'Mencoba Simulator Perubahan Energi!');
+      }
+    }
+
+    function testMagnet(name, emoji, isMagnetic) {
+      const stage = document.getElementById('magnetStage');
+      const text = document.getElementById('magnetResultText');
+      if (isMagnetic) {
+        stage.className = 'rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 flex items-center justify-center gap-4 min-h-[84px] transition-all';
+        stage.innerHTML = `
+          <span class="text-4xl">🧲</span>
+          <span class="text-4xl -ml-3">${emoji}</span>
+          <p class="text-sm sm:text-base font-extrabold text-emerald-900">
+            KLIK! ${name} MENEMPEL pada magnet karena termasuk benda magnetik (terbuat dari logam besi/baja)!
+          </p>
+        `;
+      } else {
+        stage.className = 'rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 flex items-center justify-center gap-4 min-h-[84px] transition-all';
+        stage.innerHTML = `
+          <span class="text-4xl">🧲</span>
+          <span class="text-3xl ml-4 opacity-75">${emoji}</span>
+          <p class="text-sm sm:text-base font-bold text-amber-900">
+            ${name} TIDAK menempel pada magnet karena termasuk benda non-magnetik (kayu/karet/plastik).
+          </p>
+        `;
+      }
+
+      if (!state.expRewarded.magnet) {
+        state.expRewarded.magnet = true;
+        addStars(5, 'Berhasil menguji sifat magnet!');
+      }
+    }
+
+    // =========================================================================
+    // 4. LAB EKSPERIMEN 3: SKENARIO SIKAP TERPUJI & PAHLAWAN LINGKUNGAN
+    // =========================================================================
+    function checkScenario(type, isCorrect) {
+      if (type === 'culture') {
+        const fb = document.getElementById('scenarioCultureFeedback');
+        fb.classList.remove('hidden');
+        if (isCorrect) {
+          fb.className = 'text-sm font-bold p-3 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300';
+          fb.textContent = '🌟 Tepat sekali! Menghormati dan mengenal makanan khas daerah teman adalah wujud sikap toleransi dan bangga terhadap keberagaman budaya Indonesia.';
+          if (!state.expRewarded.culture) {
+            state.expRewarded.culture = true;
+            addStars(5, 'Menyelesaikan Misi Sikap Terpuji!');
+          }
+        } else {
+          fb.className = 'text-sm font-bold p-3 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+          fb.textContent = '❌ Kurang tepat. Mengejek budaya daerah lain dapat menyakiti hati teman dan merusak kerukunan.';
+        }
+      } else if (type === 'eco') {
+        const fb = document.getElementById('scenarioEcoFeedback');
+        fb.classList.remove('hidden');
+        if (isCorrect) {
+          fb.className = 'text-sm font-bold p-3 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300';
+          fb.textContent = '🌍 Hebat Pahlawan Lingkungan! Mematikan lampu di siang hari menghemat listrik dan membantu mengurangi emisi gas karbon di bumi.';
+          if (!state.expRewarded.eco) {
+            state.expRewarded.eco = true;
+            addStars(5, 'Menyelesaikan Misi Pahlawan Lingkungan!');
+          }
+        } else {
+          fb.className = 'text-sm font-bold p-3 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+          fb.textContent = '❌ Membiarkan lampu menyala saat tidak dipakai adalah pemborosan energi listrik.';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. KUIS EVALUASI AKHIR (10 SOAL PILIHAN GANDA)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        topic: 'Bagian 1 • Bentang Alam & SDA',
+        question: 'Masyarakat yang tinggal di daerah dataran tinggi berudara sejuk seperti kawasan pegunungan umumnya memiliki mata pencaharian sebagai ...',
+        options: ['Nelayan pencari ikan laut', 'Petani teh dan sayuran', 'Petani garam pantai', 'Pengrajin kerang laut'],
+        correct: 1,
+        explanation: 'Dataran tinggi memiliki udara sejuk dan tanah subur yang sangat cocok untuk perkebunan teh, kopi, dan sayuran.',
+      },
+      {
+        topic: 'Bagian 1 • Sumber Daya Alam',
+        question: 'Berikut ini yang termasuk contoh Sumber Daya Alam (SDA) yang tidak dapat diperbarui adalah ...',
+        options: ['Air sungai dan angin', 'Tumbuhan dan hewan ternak', 'Batu bara dan minyak bumi', 'Sinar matahari dan tanah'],
+        correct: 2,
+        explanation: 'Batu bara, minyak bumi, dan emas jumlahnya terbatas dan membutuhkan waktu jutaan tahun untuk terbentuk kembali.',
+      },
+      {
+        topic: 'Bagian 1 • Siklus Hidup Hewan',
+        question: 'Urutan tahapan metamorfosis sempurna pada kupu-kupu yang benar adalah ...',
+        options: [
+          'Telur ➔ Nimfa ➔ Dewasa',
+          'Telur ➔ Pupa ➔ Larva ➔ Dewasa',
+          'Telur ➔ Larva (Ulat) ➔ Pupa (Kepompong) ➔ Kupu-kupu dewasa',
+          'Larva ➔ Telur ➔ Kepompong ➔ Dewasa',
+        ],
+        correct: 2,
+        explanation: 'Metamorfosis sempurna memiliki 4 tahapan jelas: Telur, Larva (ulat), Pupa (kepompong), dan Imago (dewasa).',
+      },
+      {
+        topic: 'Bagian 1 • Siklus Hidup Hewan',
+        question: 'Hewan di bawah ini yang mengalami metamorfosis tidak sempurna (tidak melalui tahap kepompong) adalah ...',
+        options: ['Belalang dan kecoak', 'Kupu-kupu dan nyamuk', 'Katak dan lalat', 'Lebah dan kupu-kupu'],
+        correct: 0,
+        explanation: 'Belalang, kecoak, dan jangkrik mengalami metamorfosis tidak sempurna: Telur ➔ Nimfa ➔ Dewasa.',
+      },
+      {
+        topic: 'Bagian 2 • Macam-Macam Gaya',
+        question: 'Permukaan ban mobil dan motor dibuat beralur-alur dengan tujuan untuk ...',
+        options: [
+          'Memperkecil gaya gravitasi bumi',
+          'Memperbesar gaya gesek agar kendaraan tidak mudah tergelincir',
+          'Menghilangkan gaya magnet pada roda',
+          'Membuat ban menjadi lebih ringan',
+        ],
+        correct: 1,
+        explanation: 'Alur ban memperbesar gaya gesek antara ban dan jalan aspal sehingga kendaraan tidak selip saat melaju atau direm.',
+      },
+      {
+        topic: 'Bagian 2 • Gaya Magnet',
+        question: 'Benda-benda di bawah ini yang dapat ditarik kuat oleh magnet adalah ...',
+        options: ['Pensil kayu dan penghapus karet', 'Paku besi dan peniti logam', 'Penggaris plastik dan daun kering', 'Kertas buku dan gelas kaca'],
+        correct: 1,
+        explanation: 'Paku besi dan peniti terbuat dari logam magnetik sehingga tertarik kuat oleh magnet.',
+      },
+      {
+        topic: 'Bagian 2 • Perubahan Bentuk Energi',
+        question: 'Perubahan bentuk energi yang terjadi saat ibu menyetrika pakaian menggunakan setrika listrik adalah ...',
+        options: [
+          'Energi listrik menjadi energi gerak',
+          'Energi listrik menjadi energi panas',
+          'Energi gerak menjadi energi bunyi',
+          'Energi kimia menjadi energi cahaya',
+        ],
+        correct: 1,
+        explanation: 'Setrika listrik mengubah energi listrik menjadi energi panas untuk menghaluskan pakaian.',
+      },
+      {
+        topic: 'Bagian 3 • Keberagaman & Toleransi',
+        question: 'Ketika melihat pertunjukan tarian adat dari daerah lain yang berbeda dengan daerah asalmu, sikap yang sebaiknya kamu tunjukkan adalah ...',
+        options: [
+          'Mengejek gerakan tariannya karena terlihat aneh',
+          'Mengagumi dan menghormatinya sebagai kekayaan budaya Indonesia',
+          'Mengajak teman untuk meninggalkan acara dengan gaduh',
+          'Menganggap hanya budaya daerah sendiri yang paling bagus',
+        ],
+        correct: 1,
+        explanation: 'Menghormati dan bangga terhadap keragaman budaya daerah lain menjaga persatuan dan kerukunan bangsa.',
+      },
+      {
+        topic: 'Bagian 3 • Kearifan Lokal',
+        question: 'Nilai-nilai luhur atau tradisi baik yang diwariskan turun-temurun oleh masyarakat suatu daerah untuk menjaga keharmonisan hidup dan alam disebut ...',
+        options: ['Kearifan lokal', 'Pemanasan global', 'Gaya gesek', 'Metamorfosis'],
+        correct: 0,
+        explanation: 'Kearifan lokal adalah tradisi atau kebiasaan baik masyarakat setempat yang menjaga alam dan kerukunan sosial.',
+      },
+      {
+        topic: 'Bagian 4 • Menjadi Pahlawan Lingkungan',
+        question: 'Tindakan nyata yang dapat dilakukan siswa kelas 4 SD untuk mengurangi gas karbon dan mencegah pemanasan global adalah ...',
+        options: [
+          'Menyalakan semua lampu kamar di siang hari',
+          'Membakar sampah plastik di halaman sekolah',
+          'Berjalan kaki atau bersepeda ke sekolah yang jaraknya dekat serta menanam pohon',
+          'Membiarkan keran air terus mengalir setelah mencuci tangan',
+        ],
+        correct: 2,
+        explanation: 'Berjalan kaki/bersepeda untuk jarak dekat mengurangi asap kendaraan bermotor, dan pohon hijau menyerap gas karbon.',
+      },
+    ];
+
+    let currentQuestionIdx = 0;
+    let quizScore = 0;
+    let userAnswers = [];
+
+    function startQuiz() {
+      currentQuestionIdx = 0;
+      quizScore = 0;
+      userAnswers = [];
+      document.getElementById('quizStartCard').classList.add('hidden');
+      document.getElementById('quizResultCard').classList.add('hidden');
+      document.getElementById('quizPlayCard').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizQuestions[currentQuestionIdx];
+      document.getElementById('quizTopicBadge').textContent = q.topic;
+      document.getElementById('quizCounter').textContent = `Soal ${currentQuestionIdx + 1} dari ${quizQuestions.length}`;
+      document.getElementById('quizQuestionText').textContent = q.question;
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      fbBox.classList.add('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsHtml = q.options.map((opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" id="optBtn-${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 font-bold text-slate-800 flex items-center gap-3 transition-all">
+          <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 flex items-center justify-center font-fredoka text-sky-700 shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base">${opt}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quizOptionsContainer').innerHTML = optionsHtml;
+    }
+
+    function selectQuizOption(selectedIdx) {
+      const q = quizQuestions[currentQuestionIdx];
+      const isCorrect = selectedIdx === q.correct;
+
+      // Kunci semua tombol pilihan
+      document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correct) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-950 flex items-center gap-3';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-rose-950 flex items-center gap-3';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      if (isCorrect) {
+        quizScore += 10;
+        addStars(3, 'Jawaban kuis benar!');
+      }
+
+      userAnswers.push({
+        question: q.question,
+        chosen: q.options[selectedIdx],
+        correctAnswer: q.options[q.correct],
+        isCorrect,
+      });
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbTitle = document.getElementById('quizFeedbackTitle');
+      const fbExp = document.getElementById('quizFeedbackExplanation');
+
+      fbBox.classList.remove('hidden');
+      if (isCorrect) {
+        fbBox.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 space-y-1';
+        fbTitle.textContent = '🎉 Jawabanmu Benar!';
+      } else {
+        fbBox.className = 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-950 space-y-1';
+        fbTitle.textContent = '💡 Belum Tepat, Yuk Pelajari Penjelasannya:';
+      }
+      fbExp.textContent = q.explanation;
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.innerHTML = currentQuestionIdx === quizQuestions.length - 1
+        ? '<span>Lihat Hasil & Sertifikat 🏆</span>'
+        : '<span>Soal Berikutnya ➡️</span>';
+    }
+
+    function nextQuestion() {
+      currentQuestionIdx++;
+      if (currentQuestionIdx < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quizPlayCard').classList.add('hidden');
+      document.getElementById('quizResultCard').classList.remove('hidden');
+
+      const rawName = document.getElementById('studentNameInput').value.trim();
+      const finalName = rawName || 'Siswa Hebat Kelas 4';
+      document.getElementById('certStudentName').textContent = finalName;
+      document.getElementById('finalScoreNumber').textContent = quizScore;
+
+      let predicate = '';
+      let msg = '';
+      if (quizScore >= 80) {
+        predicate = 'Bintang Pahlawan IPAS! 🌟';
+        msg = 'Luar biasa! Kamu menguasai seluruh materi IPAS Semester 2 dengan sangat membanggakan!';
+      } else if (quizScore >= 60) {
+        predicate = 'Penjelajah Cerdas IPAS! 🚀';
+        msg = 'Bagus sekali! Terus berlatih agar nilaimu semakin sempurna!';
+      } else {
+        predicate = 'Semangat Belajar IPAS! 📚';
+        msg = 'Jangan menyerah! Ayo baca kembali 4 bagian materi dan coba ulangi kuisnya ya!';
+      }
+
+      document.getElementById('finalBadgeTitle').textContent = predicate;
+      document.getElementById('finalMotivationalMsg').textContent = msg;
+
+      // Render Rekap Jawaban
+      const reviewHtml = userAnswers.map((item, i) => `
+        <div class="p-4 rounded-2xl border-2 ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} space-y-1">
+          <p class="font-bold text-sm text-slate-900">${i + 1}. ${item.question}</p>
+          <p class="text-xs font-bold ${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+            ${item.isCorrect ? '✅' : '❌'} Jawabanmu: ${item.chosen}
+          </p>
+          ${!item.isCorrect ? `<p class="text-xs font-bold text-emerald-800">✔️ Jawaban Benar: ${item.correctAnswer}</p>` : ''}
+        </div>
+      `).join('');
+      document.getElementById('quizReviewList').innerHTML = reviewHtml;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      document.getElementById('quizResultCard').classList.add('hidden');
+      document.getElementById('quizStartCard').classList.remove('hidden');
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      renderAnimalSort();
+    };
+  </script>
+</body>
+</html>
